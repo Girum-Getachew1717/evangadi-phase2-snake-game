@@ -1,14 +1,18 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
     background-color: #1a1a1a;
     color: #fff;
     font-family: Arial, Helvetica, sans-serif;
     text-align: center;
     margin: 0;
-    padding: 20px;
+    padding: 16px;
 }
 
 h1 {
-    margin-bottom: 8px;
+    margin: 0 0 8px;
 }
 
 .score {
@@ -18,7 +22,8 @@ h1 {
 
 .hint {
     color: #bbb;
-    margin-bottom: 16px;
+    font-size: 14px;
+    margin: 0 0 14px;
 }
 
 .canvas {
@@ -26,4 +31,70 @@ h1 {
     display: block;
     margin: 0 auto;
     border: 2px solid #444;
+    width: min(500px, 92vw);
+    height: min(500px, 92vw);
+    touch-action: none;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 10px;
+    justify-content: center;
+    margin: 18px auto 12px;
+}
+
+.ctrl-btn {
+    background-color: #2b2b2b;
+    color: #fff;
+    border: 1px solid #555;
+    border-radius: 10px;
+    font-size: 22px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.ctrl-btn:active {
+    background-color: #4caf50;
+    border-color: #4caf50;
+}
+
+.ctrl-up {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.ctrl-left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.ctrl-down {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.ctrl-right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.restart-btn {
+    margin-top: 6px;
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    background-color: #4caf50;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.restart-btn:active {
+    opacity: 0.85;
 }

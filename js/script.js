@@ -1,41 +1,114 @@
 const canvas = document.querySelector(".canvas");
 const ctx = canvas.getContext("2d");
 const scoreEl = document.querySelector(".score");
+const restartBtn = document.getElementById("restart-btn");
+const controlBtns = document.querySelectorAll(".ctrl-btn");
 
 const scale = 20;
 const rows = canvas.height / scale;
 const columns = canvas.width / scale;
 
 let snake = [];
-snake[0] = {
-  x: Math.floor(columns / 2) * scale,
-  y: Math.floor(rows / 2) * scale,
-};
-
-let food = {
-  x: Math.floor(Math.random() * columns) * scale,
-  y: Math.floor(Math.random() * rows) * scale,
-};
-
+let food = {};
 let score = 0;
 let d = "right";
-let playGame = setInterval(draw, 100);
+let playGame = null;
 
-document.addEventListener("keydown", direction);
+function randomFood() {
+  return {
+    x: Math.floor(Math.random() * columns) * scale,
+    y: Math.floor(Math.random() * rows) * scale,
+  };
+}
 
-function direction(event) {
-  const key = event.keyCode;
+function startGame() {
+  if (playGame) clearInterval(playGame);
+  snake = [
+    {
+      x: Math.floor(columns / 2) * scale,
+      y: Math.floor(rows / 2) * scale,
+    },
+  ];
+  food = randomFood();
+  score = 0;
+  d = "right";
+  scoreEl.textContent = "Score: 0";
+  playGame = setInterval(draw, 100);
+}
 
-  if (key == 37 && d != "right") {
+function setDirection(newDir) {
+  if (newDir === "left" && d !== "right") {
     d = "left";
-  } else if (key == 38 && d != "down") {
+  } else if (newDir === "up" && d !== "down") {
     d = "up";
-  } else if (key == 39 && d != "left") {
+  } else if (newDir === "right" && d !== "left") {
     d = "right";
-  } else if (key == 40 && d != "up") {
+  } else if (newDir === "down" && d !== "up") {
     d = "down";
   }
 }
+
+document.addEventListener("keydown", (event) => {
+  const key = event.keyCode;
+  if (key === 37) {
+    event.preventDefault();
+    setDirection("left");
+  } else if (key === 38) {
+    event.preventDefault();
+    setDirection("up");
+  } else if (key === 39) {
+    event.preventDefault();
+    setDirection("right");
+  } else if (key === 40) {
+    event.preventDefault();
+    setDirection("down");
+  }
+});
+
+// On-screen touch/click controls
+controlBtns.forEach((btn) => {
+  const handlePress = (e) => {
+    e.preventDefault();
+    setDirection(btn.dataset.dir);
+  };
+  btn.addEventListener("touchstart", handlePress, { passive: false });
+  btn.addEventListener("click", handlePress);
+});
+
+// Swipe gestures on the canvas
+let touchStartX = 0;
+let touchStartY = 0;
+
+canvas.addEventListener(
+  "touchstart",
+  (e) => {
+    const touch = e.touches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+  },
+  { passive: true }
+);
+
+canvas.addEventListener(
+  "touchend",
+  (e) => {
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - touchStartX;
+    const dy = touch.clientY - touchStartY;
+    const minSwipe = 20;
+
+    if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      setDirection(dx > 0 ? "right" : "left");
+    } else {
+      setDirection(dy > 0 ? "down" : "up");
+    }
+  },
+  { passive: true }
+);
+
+restartBtn.addEventListener("click", startGame);
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -79,10 +152,7 @@ function draw() {
   if (snakeX == food.x && snakeY == food.y) {
     score++;
     scoreEl.textContent = "Score: " + score;
-    food = {
-      x: Math.floor(Math.random() * columns) * scale,
-      y: Math.floor(Math.random() * rows) * scale,
-    };
+    food = randomFood();
   } else {
     snake.pop();
   }
@@ -112,3 +182,5 @@ function eatSelf(head, array) {
   }
   return false;
 }
+
+startGame();
